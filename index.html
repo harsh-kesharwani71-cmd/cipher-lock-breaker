@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1118">
+  <meta name="description" content="Crack the vault code with logic, clues, and careful guesses in Cipher Lock Breaker.">
+  <title>Cipher Lock Breaker</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Cipher Lock Breaker home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="brand-name">Cipher<span>Works</span></span>
+      </a>
+      <div class="topbar-right">
+        <span class="system-status"><i></i> SYSTEM ONLINE</span>
+        <button class="icon-button sound-button" id="soundToggle" type="button" aria-pressed="true" title="Toggle sound">
+          <svg class="sound-on-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+          <svg class="sound-off-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m16 9 5 6m0-6-5 6"/></svg>
+          <span id="soundLabel">Sound on</span>
+        </button>
+        <button class="help-button" id="helpOpen" type="button"><span class="help-mark">?</span> How to play</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="eyebrow"><span class="eyebrow-line"></span> THE LOGIC SECURITY CHALLENGE <span class="eyebrow-id">CB-07 / 2026</span></div>
+        <h1>Cipher Lock <span>Breaker</span></h1>
+        <p>Read the intelligence. Test a combination. Use the evidence to crack the vault.</p>
+      </section>
+
+      <div class="game-layout">
+        <section class="main-column" aria-label="Vault puzzle">
+          <article class="panel lock-panel">
+            <div class="panel-heading lock-heading">
+              <div>
+                <div class="panel-kicker">SECURE ACCESS TERMINAL</div>
+                <h2>Vault interface</h2>
+              </div>
+              <div class="mode-control">
+                <label for="modeSelect">LOCK TYPE</label>
+                <select id="modeSelect">
+                  <option value="vault3">3-Digit Vault</option>
+                  <option value="code4">4-Digit Code</option>
+                  <option value="hex4">Symbol / Hex Lock</option>
+                </select>
+                <button class="new-puzzle-button" id="newPuzzleButton" type="button" title="Generate a new vault">↻ New vault</button>
+              </div>
+            </div>
+
+            <div class="vault-screen">
+              <div class="screen-topline">
+                <span class="screen-state"><i></i> ENCRYPTED</span>
+                <span id="stageLabel">SINGLE VAULT · 01</span>
+              </div>
+              <div class="vault-center">
+                <div class="vault-emblem" aria-hidden="true">
+                  <div class="emblem-ring"><div class="emblem-core"><span></span></div></div>
+                  <i class="emblem-tick tick-a"></i><i class="emblem-tick tick-b"></i><i class="emblem-tick tick-c"></i><i class="emblem-tick tick-d"></i>
+                </div>
+                <div class="vault-message">
+                  <div class="vault-caption">AUTHORIZATION REQUIRED</div>
+                  <div class="vault-status" id="vaultStatus" aria-live="polite">AWAITING INPUT</div>
+                  <div class="vault-substatus" id="vaultSubstatus">Enter your first combination to begin analysis.</div>
+                </div>
+              </div>
+              <div class="screen-bottomline"><span>SECURITY LEVEL <b id="securityLevel">01 / STANDARD</b></span><span>CONNECTION <b>LOCAL</b></span></div>
+            </div>
+
+            <div class="dial-section">
+              <div class="dial-header">
+                <div><span class="section-index">01</span><span class="section-title">SET YOUR COMBINATION</span></div>
+                <span class="dial-instruction">SELECT A SLOT · ADJUST ITS VALUE</span>
+              </div>
+              <div class="dials" id="dials" aria-label="Code entry dials"></div>
+              <div class="dial-footer">
+                <div class="selection-readout"><span class="selection-dot"></span><span id="selectionReadout">SLOT 1 SELECTED</span></div>
+                <span class="keyboard-hint">KEYBOARD <kbd>←</kbd><kbd>→</kbd> SELECT <kbd>↑</kbd><kbd>↓</kbd> ADJUST</span>
+              </div>
+            </div>
+
+            <div class="action-row">
+              <button class="button button-quiet" id="clearButton" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5h12M8 5V3h4v2m3 0-.7 11H5.7L5 5m3 3v5m4-5v5"/></svg> Clear</button>
+              <button class="button button-primary" id="submitButton" type="button">Verify code <span aria-hidden="true">↗</span></button>
+            </div>
+            <div class="inline-feedback" id="inlineFeedback" role="status" aria-live="polite">Awaiting your first attempt.</div>
+          </article>
+
+          <div class="lower-grid">
+            <article class="panel clues-panel">
+              <div class="panel-heading compact-heading">
+                <div><div class="panel-kicker">FIELD INTELLIGENCE</div><h2>Known constraints</h2></div>
+                <span class="tag tag-cyan">VERIFIED</span>
+              </div>
+              <p class="panel-description">These facts are accurate for the current lock. Combine them with feedback from each guess.</p>
+              <div class="clue-list" id="clueList"></div>
+              <div class="hint-area">
+                <div class="hint-copy"><strong>Need another lead?</strong><span>Reveal one value that cannot occupy a slot.</span></div>
+                <button class="button button-hint" id="hintButton" type="button"><span>＋</span> Hint <b id="hintCount">3 left</b></button>
+              </div>
+              <div class="hint-list" id="hintList" aria-live="polite"></div>
+            </article>
+
+            <article class="panel history-panel">
+              <div class="panel-heading compact-heading">
+                <div><div class="panel-kicker">INTERCEPTED ATTEMPTS</div><h2>Guess history</h2></div>
+                <span class="history-count" id="historyCount">00</span>
+              </div>
+              <div class="history-head"><span>ATTEMPT / COMBINATION</span><span>ANALYSIS</span></div>
+              <div class="history-list" id="historyList" aria-live="polite">
+                <div class="history-empty"><span class="empty-icon">⌁</span><strong>No attempts recorded</strong><span>Your guesses and their feedback will appear here.</span></div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <aside class="side-column" aria-label="Game progress">
+          <article class="panel stats-panel">
+            <div class="panel-heading compact-heading">
+              <div><div class="panel-kicker">OPERATOR PROFILE</div><h2>Performance</h2></div>
+              <span class="profile-chip">YOU</span>
+            </div>
+            <div class="stats-grid">
+              <div class="stat-box"><span class="stat-label">TOTAL WINS</span><strong id="winsStat">0</strong><span class="stat-foot">vaults cracked</span></div>
+              <div class="stat-box"><span class="stat-label">WIN STREAK</span><strong id="streakStat">0</strong><span class="stat-foot">in a row</span></div>
+              <div class="stat-box"><span class="stat-label">CURRENT MOVES</span><strong id="movesStat">0</strong><span class="stat-foot">this vault</span></div>
+              <div class="stat-box"><span class="stat-label">BEST RECORD</span><strong id="bestStat">—</strong><span class="stat-foot">fewest moves</span></div>
+            </div>
+            <div class="total-attempts"><span>ALL-TIME ATTEMPTS</span><strong id="totalAttemptsStat">0</strong></div>
+          </article>
+
+          <article class="panel progression-panel">
+            <div class="panel-heading compact-heading">
+              <div><div class="panel-kicker">MISSION CONTROL</div><h2>Vault sequence</h2></div>
+              <span class="tag tag-amber">5 STAGES</span>
+            </div>
+            <p class="panel-description">Chain five vaults together. Complete each stage to unlock the next one.</p>
+            <div class="sequence-track" id="sequenceTrack" aria-label="Five stage sequence">
+              <span class="stage-node active">01</span><i></i><span class="stage-node">02</span><i></i><span class="stage-node">03</span><i></i><span class="stage-node">04</span><i></i><span class="stage-node">05</span>
+            </div>
+            <div class="sequence-status"><span id="sequenceStatus">STANDING BY</span><strong id="sequenceProgress">0 / 5</strong></div>
+            <button class="button button-outline full-button" id="sequenceButton" type="button">Start 5-vault run <span aria-hidden="true">→</span></button>
+            <button class="button button-primary full-button next-stage-button" id="nextStageButton" type="button" hidden>Unlock next stage <span aria-hidden="true">↗</span></button>
+          </article>
+
+          <article class="panel protocol-panel">
+            <div class="protocol-icon" aria-hidden="true">⌘</div>
+            <div><div class="panel-kicker">FIELD PROTOCOL</div><strong>Think before you turn.</strong><p>Every failed guess is useful data. Track exact matches, misplaced symbols, and the verified clues.</p></div>
+          </article>
+          <div class="side-footer"><span class="footer-dot"></span> PROGRESS SAVED ON THIS DEVICE</div>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="page-footer"><span>© 2026 CIPHERWORKS</span><span>LOGIC IS YOUR KEY <b>·</b> PATIENCE IS YOUR TOOL</span><span>BUILD 1.0.0</span></footer>
+  </div>
+
+  <dialog class="help-dialog" id="helpDialog" aria-labelledby="helpTitle">
+    <div class="dialog-top"><span class="panel-kicker">OPERATOR MANUAL / 01</span><button class="dialog-close" id="helpClose" type="button" aria-label="Close instructions">×</button></div>
+    <div class="dialog-icon" aria-hidden="true">⌖</div>
+    <h2 id="helpTitle">How to break the lock</h2>
+    <p class="dialog-intro">A secret code is hidden inside the vault. Use the verified constraints and the response to each guess to identify it.</p>
+    <div class="help-steps">
+      <div class="help-step"><span>01</span><div><strong>Choose a lock</strong><p>Play the 3-digit vault, 4-digit code, or symbol/hex lock. Each code uses unique values. In hex mode, A–F represent values 10–15.</p></div></div>
+      <div class="help-step"><span>02</span><div><strong>Set your guess</strong><p>Tap the dials or use your keyboard. Use the left/right arrows to select a slot and up/down to change its value.</p></div></div>
+      <div class="help-step"><span>03</span><div><strong>Read the feedback</strong><p><b class="feedback-exact">Exact</b> means a value is in the correct slot. <b class="feedback-misplaced">Misplaced</b> means it is in the code, but in another slot. <b class="feedback-absent">Absent</b> means it is not in the code.</p></div></div>
+      <div class="help-step"><span>04</span><div><strong>Use clues and hints</strong><p>The constraints are true for the hidden code. A hint rules out one value for a specific slot. Hints do not count as attempts.</p></div></div>
+    </div>
+    <div class="dialog-note"><span>TIP</span> Avoid repeating the same information. Each new guess should test a theory.</div>
+    <button class="button button-primary dialog-start" id="helpGotIt" type="button">Understood <span>↗</span></button>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
